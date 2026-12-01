@@ -7,7 +7,7 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId 'app.tikilearning.island'
-        minSdk 21
+        minSdk 24
         targetSdk 35
         versionCode((env.VERSION_CODE ?: '1').toInteger())
         versionName "1.0.${env.VERSION_CODE ?: '1'}"
@@ -39,6 +39,7 @@ android {
         release {
             minifyEnabled false
             if (env.UPLOAD_KEYSTORE_PATH) signingConfig signingConfigs.upload
+            else if (env.TEST_KEYSTORE_PATH) signingConfig signingConfigs.test
         }
     }
     compileOptions {

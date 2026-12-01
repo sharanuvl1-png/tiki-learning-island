@@ -36,11 +36,11 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Tiki Test"
           fi
           keytool -list -v -keystore ~/tiki-test.keystore -storepass android -alias test | grep SHA256 || true
-      - name: Build test APK
+      - name: Build test APK (release build, signed with the test key)
         working-directory: android
         env:
           TEST_KEYSTORE_PATH: /home/runner/tiki-test.keystore
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleRelease
       - name: Build Play Store bundle (only when the upload key secret is set)
         if: ${{ env.HAS_KEY == 'true' }}
         env:
@@ -55,7 +55,7 @@ jobs:
       - name: Name the files
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/tiki-test.apk
+          cp android/app/build/outputs/apk/release/app-release.apk out/tiki-test.apk
           if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then cp android/app/build/outputs/bundle/release/app-release.aab out/tiki-play.aab; fi
       - uses: actions/upload-artifact@v4
         with:
