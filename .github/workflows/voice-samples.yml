@@ -1,0 +1,32 @@
+name: Voice samples
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/voice_samples.py', '.github/workflows/voice-samples.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Kokoro
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+          pip install -q --extra-index-url https://download.pytorch.org/whl/cpu torch kokoro soundfile "misaki[en,hi]"
+      - name: Make samples
+        run: mkdir -p out && python tools/voice_samples.py out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: voice-samples
+          name: Voice samples for Tiki
+          body: Short samples of each voice. Pick one for Tiki.
+          files: out/*.mp3
+          make_latest: false
