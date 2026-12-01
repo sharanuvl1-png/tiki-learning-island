@@ -12,3 +12,5 @@ This repo is the Play Store version.
   - Full screen (no address bar) needs `https://sharanuvl1-png.github.io/.well-known/assetlinks.json` listing the app's signing key fingerprint.
 
 No ads, no accounts, no tracking. Progress stays on the device.
+
+Pictures are Microsoft Fluent Emoji (3D), MIT licence, bundled in `em/` (see `em/LICENSE-fluentui-emoji.txt`).
