@@ -13,6 +13,15 @@ android {
         versionName "1.0.${env.VERSION_CODE ?: '1'}"
     }
     signingConfigs {
+        // Test key is made and cached by the GitHub Action, so test APKs update in place.
+        if (env.TEST_KEYSTORE_PATH) {
+            test {
+                storeFile file(env.TEST_KEYSTORE_PATH)
+                storePassword 'android'
+                keyAlias 'test'
+                keyPassword 'android'
+            }
+        }
         // Play upload key comes only from GitHub secrets, never from the repo.
         if (env.UPLOAD_KEYSTORE_PATH) {
             upload {
@@ -24,6 +33,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (env.TEST_KEYSTORE_PATH) signingConfig signingConfigs.test
+        }
         release {
             minifyEnabled false
             if (env.UPLOAD_KEYSTORE_PATH) signingConfig signingConfigs.upload

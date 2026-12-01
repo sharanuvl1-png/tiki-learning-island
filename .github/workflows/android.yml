@@ -27,13 +27,20 @@ jobs:
       # Keep the same test key between builds so a new test APK installs over the old one.
       - uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: tiki-debug-keystore
+          path: ~/tiki-test.keystore
+          key: tiki-test-keystore-v1
+      - name: Make the test key (first build only)
+        run: |
+          if [ ! -f ~/tiki-test.keystore ]; then
+            keytool -genkeypair -keystore ~/tiki-test.keystore -storepass android -keypass android -alias test \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Tiki Test"
+          fi
+          keytool -list -v -keystore ~/tiki-test.keystore -storepass android -alias test | grep SHA256 || true
       - name: Build test APK
         working-directory: android
+        env:
+          TEST_KEYSTORE_PATH: /home/runner/tiki-test.keystore
         run: gradle --no-daemon assembleDebug
-      - name: Show test key fingerprint
-        run: keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep SHA256
       - name: Build Play Store bundle (only when the upload key secret is set)
         if: ${{ env.HAS_KEY == 'true' }}
         env:
