@@ -21,6 +21,11 @@ for g in range(2, 6):
         add.add(f"{g} groups of {k} make {g*k}!")
 for hr in range(1, 13):
     add.update({f"It is {hr} o'clock!", f"{hr} o'clock!"})
+import string
+for c in string.ascii_uppercase:
+    add.update({f"That's {c}!", f"{c}.", f"{c}!", f"Find the letter {c}.", f"{c}. Which picture starts with {c}?", f"Which picture starts with {c}?"})
+for n in range(0, 21):
+    add.update({f"Which picture shows {n}?", f"Circle {n}."})
 # every picture word from the P('emoji name|...') lists
 for lst in re.findall(r"P\('([^']+)'\)", h):
     for item in lst.split("|"):
