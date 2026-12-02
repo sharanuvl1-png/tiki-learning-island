@@ -449,8 +449,10 @@ function vplayNext(){const it=vq.shift();if(!it){vcur=null;return}vcur=it;const 
   const pr=vaud.play();if(pr&&pr.catch)pr.catch(()=>{})}
 let lastV='',lastVAt=0;
 function say(t,o={}){if(!t)return null;const tx=vtext(t);if(window.__sayHook)window.__sayHook(tx,!!o.hi);
-  if(!S.sound)return null;const lang=o.hi?'hi':'en',parts=vsplit(tx);
-  if(vaud&&VO&&!o.word&&parts.length&&parts.every(x=>VO[lang].has(vkey(x)))){
+  if(!S.sound)return null;const lang=o.hi?'hi':'en';let parts=vsplit(tx);
+  const vclips=x=>{if(VO[lang].has(vkey(x)))return[x];const it=x.split(/,\s+/);return it.length>1&&it.every(y=>VO[lang].has(vkey(y)))?it:null};
+  const clips=vaud&&VO&&!o.word?parts.map(vclips):[null];
+  if(parts.length&&clips.every(Boolean)){parts=[].concat(...clips);
     const now=Date.now();if(!o.queue&&tx===lastV&&now-lastVAt<1200&&vcur)return {};lastV=tx;lastVAt=now;
     try{hasTTS&&speechSynthesis.cancel()}catch(e){}
     const items=parts.map((x,i)=>[lang,x,o,i===parts.length-1]);
