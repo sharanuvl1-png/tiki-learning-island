@@ -3,7 +3,7 @@ name: Record Tiki's voice
 on:
   push:
     branches: [main]
-    paths: ['voice/lines.json', 'tools/voice_build.py', '.github/workflows/voice-build.yml']
+    paths: ['voice/lines.json', 'tools/voice_build.py', 'tools/offline_list.py', '.github/workflows/voice-build.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,11 +29,13 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
           pip install -q --extra-index-url https://download.pytorch.org/whl/cpu torch kokoro soundfile "misaki[en,hi]"
       - name: Record new lines
-        run: python tools/voice_build.py .
+        run: |
+          python tools/voice_build.py .
+          python tools/offline_list.py .
       - name: Save recordings
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add voice
+          git add voice offline.json
           git diff --cached --quiet || git commit -m "Record Tiki's voice lines"
           git pull --rebase -q origin main && git push origin HEAD:main
