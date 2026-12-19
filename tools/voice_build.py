@@ -24,8 +24,9 @@ def key(t):
         h, r = divmod(h, 36); s = d[r] + s
         if not h: return s
 
-NAMES = dict(A="ay", B="bee", C="see", D="dee", E="ee", F="eff", G="jee", H="aitch", I="eye", J="jay", K="kay", L="ell",
-             M="em", N="en", O="oh", P="pee", Q="cue", R="ar", S="ess", T="tee", U="you", V="vee", W="double you", X="ex", Y="why", Z="zee")
+# Spellings that Kokoro's dictionary knows. "ay", "ee", "jee" and "ar" are not in it and came out wrong ("ay" sounded like "I").
+NAMES = dict(A="eh", B="bee", C="see", D="dee", E="e", F="eff", G="gee", H="aitch", I="eye", J="jay", K="kay", L="ell",
+             M="em", N="en", O="oh", P="pee", Q="cue", R="are", S="ess", T="tee", U="you", V="vee", W="double you", X="ex", Y="why", Z="zee")
 
 def speakable(t):
     """What Kokoro reads. The file name still comes from the original text."""
@@ -33,8 +34,8 @@ def speakable(t):
     t = re.sub(r"\b([A-Z])(?: ([A-Z]))+\b", lambda m: ", ".join(NAMES[c] for c in m.group(0).split()), t)
     # a lone capital letter used as a letter name ("B for ball", "Find the letter X.", "A.")
     t = re.sub(r"\b([B-HJ-Z])\b", lambda m: NAMES[m.group(1)], t)
-    t = re.sub(r"\bA\b(?=\s*(?:[.,!?:]|for\b|is\b|$))", "ay", t)
-    t = re.sub(r"\b(letter|big|small|capital|Letter|Big|Small|Capital) A\b", r"\1 ay", t)
+    t = re.sub(r"\bA\b(?=\s*(?:[.,!?:]|for\b|is\b|$))", "eh", t)
+    t = re.sub(r"\b(letter|big|small|capital|Letter|Big|Small|Capital) A\b", r"\1 eh", t)
     # SHOUTED words read as words
     t = re.sub(r"\b[A-Z]{2,}\b", lambda m: m.group(0).lower(), t)
     return t
